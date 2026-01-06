@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 🥭 AI-Driven Mango Price Forecasting
 
 ### Machine Learning–Based Forecasting Using Seasonal and Environmental Features
@@ -354,3 +355,7 @@ Use for educational and demonstration purposes.
 
 **Built with ❤️ for research and education**  
 **Modern ML Deployment | Premium Web Design | Production-Ready Code**
+=======
+# mango-price-prediction-app
+A machine learning–based web application for forecasting mango prices using real-world commercial sales data from Bangladesh. Built with XGBoost and Streamlit.
+>>>>>>> 506c1dbe090e3b8c75fcd437226c5806e48f918b
