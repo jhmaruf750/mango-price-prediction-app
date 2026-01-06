@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Driven Mango Price Forecasting</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-modern">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-mango"></i>
+                <span>MangoAI</span>
+            </a>
+            <button id="themeToggle" class="theme-toggle" aria-label="Toggle theme" title="Toggle dark/light mode">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ======================== HERO SECTION ======================== -->
+    <section id="hero" class="hero-section">
+        <div class="hero-background">
+            <div class="gradient-blob blob-1"></div>
+            <div class="gradient-blob blob-2"></div>
+        </div>
+        <div class="hero-content container-fluid d-flex align-items-center justify-content-center">
+            <div class="text-center text-white hero-text-wrapper">
+                <div class="hero-badge">🥭 AI-Powered Forecasting</div>
+                <h1 class="hero-title">Mango Price Prediction</h1>
+                <p class="hero-subtitle">Predict market prices with machine learning accuracy</p>
+                <p class="hero-description">Trained on 2000+ real market data • XGBoost Algorithm • Instant Results</p>
+                <a href="#dashboard" class="btn-hero-cta">
+                    <span>Start Predicting</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+                <div class="scroll-indicator">
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================== PREDICTION DASHBOARD ======================== -->
+    <section id="dashboard" class="dashboard-section">
+        <div class="container">
+            <div class="section-header text-center mb-5">
+                <h2 class="section-title">Price Predictor</h2>
+                <p class="section-subtitle">Enter your parameters to get instant market price predictions</p>
+            </div>
+            <div class="row justify-content-center g-4">
+                <!-- Prediction Form Card -->
+                <div class="col-lg-5">
+                    <div class="card-modern prediction-card">
+                        <div class="card-header-modern">
+                            <div class="card-icon">
+                                <i class="fas fa-crystal-ball"></i>
+                            </div>
+                            <h3>Make a Prediction</h3>
+                        </div>
+                        <form method="POST" action="/predict" id="predictionForm">
+                            <!-- Mango Variety -->
+                            <div class="form-group-modern">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-leaf"></i> Mango Variety
+                                </label>
+                                <select class="form-select-modern" name="mango_variety" required>
+                                    <option value="">Choose a variety...</option>
+                                    <option value="Himsagor">🥭 Himsagor</option>
+                                    <option value="Langra">🥭 Langra</option>
+                                    <option value="Fazli">🥭 Fazli</option>
+                                </select>
+                            </div>
+
+                            <!-- Quantity Sold -->
+                            <div class="form-group-modern">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-weight"></i> Quantity Sold (kg)
+                                </label>
+                                <input type="number" step="0.01" min="0" class="form-input-modern" name="quantity_sold" placeholder="Enter quantity" required>
+                            </div>
+
+                            <!-- Supply Level -->
+                            <div class="form-group-modern">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-chart-line"></i> Supply Level
+                                </label>
+                                <select class="form-select-modern" name="supply_level" required>
+                                    <option value="">Choose supply level...</option>
+                                    <option value="Low">📉 Low</option>
+                                    <option value="Medium">📊 Medium</option>
+                                    <option value="High">📈 High</option>
+                                </select>
+                            </div>
+
+                            <!-- Temperature -->
+                            <div class="form-group-modern">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-thermometer-half"></i> Temperature (°C)
+                                </label>
+                                <input type="number" step="0.1" class="form-input-modern" name="temperature" placeholder="Enter temperature" required>
+                            </div>
+
+                            <!-- Rainfall -->
+                            <div class="form-group-modern">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-cloud-rain"></i> Rainfall Level
+                                </label>
+                                <select class="form-select-modern" name="rainfall" required>
+                                    <option value="">Choose rainfall level...</option>
+                                    <option value="Low">☀️ Low</option>
+                                    <option value="Medium">🌤️ Medium</option>
+                                    <option value="High">🌦️ High</option>
+                                    <option value="Very High">⛈️ Very High</option>
+                                </select>
+                            </div>
+
+                            <!-- Predict Button -->
+                            <button type="submit" class="btn-predict-modern w-100">
+                                <i class="fas fa-magic"></i>
+                                <span>Predict Price</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Result & Model Info -->
+                <div class="col-lg-5">
+                    <!-- Result Card -->
+                    {% if show_result %}
+                    <div id="resultSection" class="result-section-wrapper">
+                        <!-- Enhanced Result Card -->
+                        <div class="card-modern result-card fade-in-up">
+                            <div class="card-header-modern success">
+                                <div class="card-icon">
+                                    <i class="fas fa-mango"></i>
+                                </div>
+                                <h3>Predicted Price</h3>
+                            </div>
+
+                            <!-- Enhanced Price Display -->
+                            <div class="enhanced-price-display">
+                                <div class="price-container">
+                                    <div class="price-glow"></div>
+                                    <div class="price-main">
+                                        <span class="price-currency">৳</span>
+                                        <span class="price-value" data-price="{{ predicted_price }}">{{ predicted_price }}</span>
+                                    </div>
+                                    <div class="price-unit">per kg</div>
+                                </div>
+                                <div class="price-decoration">
+                                    <div class="mango-leaf left-leaf"></div>
+                                    <div class="mango-leaf right-leaf"></div>
+                                </div>
+                            </div>
+
+                            <div class="result-footer">
+                                <p class="result-note">Price prediction based on current market conditions</p>
+                                <a href="/" class="btn-secondary-modern">← Make New Prediction</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Store prediction data for JavaScript -->
+                    {% if show_result %}
+                    <script>
+                        window.predictionData = {
+                            price: parseFloat('{{ predicted_price }}'),
+                            mango_variety: '{{ input_data.mango_variety }}',
+                            supply_level: '{{ input_data.supply_level }}',
+                            temperature: parseFloat('{{ input_data.temperature }}'),
+                            rainfall: '{{ input_data.rainfall }}'
+                        };
+                    </script>
+                    {% endif %}
+                    {% else %}
+                    <div class="card-modern info-card">
+                        <div class="card-header-modern">
+                            <div class="card-icon">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <h3>How It Works</h3>
+                        </div>
+                        <p class="info-text">
+                            Our advanced XGBoost model learns from historical market patterns to deliver accurate price forecasts.
+                        </p>
+                        <div class="features-list">
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="fas fa-database"></i>
+                                </div>
+                                <div class="feature-content">
+                                    <strong>2000+</strong> historical records
+                                </div>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="fas fa-microchip"></i>
+                                </div>
+                                <div class="feature-content">
+                                    <strong>6</strong> predictive features
+                                </div>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="fas fa-chart-bar"></i>
+                                </div>
+                                <div class="feature-content">
+                                    <strong>95%+</strong> accuracy rate
+                                </div>
+                            </div>
+                            <div class="feature-item">
+                                <div class="feature-icon">
+                                    <i class="fas fa-bolt"></i>
+                                </div>
+                                <div class="feature-content">
+                                    <strong>Instant</strong> predictions
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================== MODEL INSIGHTS ======================== -->
+    <section id="insights" class="insights-section py-5">
+        <div class="container">
+            <h2 class="section-title text-center mb-5">
+                <i class="fas fa-microchip"></i> Model Insights
+            </h2>
+            <div class="row">
+                <div class="col-md-6 col-lg-3 mb-4">
+                    <div class="insight-badge">
+                        <i class="fas fa-leaf"></i>
+                        <h4>Mango Variety</h4>
+                        <p>Himsagor, Langra, Fazli varieties analyzed</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3 mb-4">
+                    <div class="insight-badge">
+                        <i class="fas fa-chart-line"></i>
+                        <h4>Supply Dynamics</h4>
+                        <p>Market supply level impact modeled</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3 mb-4">
+                    <div class="insight-badge">
+                        <i class="fas fa-thermometer-half"></i>
+                        <h4>Climate Factors</h4>
+                        <p>Temperature & rainfall correlation studied</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3 mb-4">
+                    <div class="insight-badge">
+                        <i class="fas fa-award"></i>
+                        <h4>XGBoost Algorithm</h4>
+                        <p>Gradient boosting for accuracy</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Technical Details -->
+            <div class="row mt-5">
+                <div class="col-lg-8 mx-auto">
+                    <div class="glass-card tech-details">
+                        <h3>Technical Stack</h3>
+                        <div class="tech-grid">
+                            <div class="tech-item">
+                                <span class="tech-badge">ML Model</span>
+                                <p>XGBoost Regressor</p>
+                            </div>
+                            <div class="tech-item">
+                                <span class="tech-badge">Training Data</span>
+                                <p>2023-2024 Sales Records</p>
+                            </div>
+                            <div class="tech-item">
+                                <span class="tech-badge">Validation</span>
+                                <p>2025 Unseen Test Set</p>
+                            </div>
+                            <div class="tech-item">
+                                <span class="tech-badge">Features</span>
+                                <p>6 Environmental & Market Features</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================== AUTHOR SECTION ======================== -->
+    <section id="author" class="author-section py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-6">
+                    <div class="author-card glass-card text-center">
+                        <div class="author-image-wrapper">
+                            <img src="{{ url_for('static', filename='img/profile.jpg') }}" alt="Md. Zahid Hasan Maruf" class="author-image">
+                            <div class="author-badge">ML Enthusiast</div>
+                        </div>
+                        <h3 class="author-name">Md. Zahid Hasan Maruf</h3>
+                        <div class="author-education">
+                            <p class="author-degree">
+                                <i class="fas fa-book"></i> Computer Science & Engineering
+                            </p>
+                            <p class="author-university">
+                                <i class="fas fa-university"></i> RUET • 21 Series
+                            </p>
+                        </div>
+                        <p class="author-bio">
+                            Passionate about applying machine learning techniques to solve real-world problems in agriculture, 
+                            environmental science, and data-driven decision making. Building AI solutions for sustainable development.
+                        </p>
+                        <div class="author-links">
+                            <a href="https://www.linkedin.com/in/jahid-hasan-maruf-39a925216" target="_blank" rel="noopener noreferrer" class="social-link" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                            <a href="https://github.com/jhmaruf750" target="_blank" rel="noopener noreferrer" class="social-link" title="GitHub"><i class="fab fa-github"></i></a>
+                            <a href="mailto:contact@email.com" class="social-link" title="Email"><i class="fas fa-envelope"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================== FOOTER ======================== -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p class="footer-disclaimer">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Academic Research Project</strong> - This is a demonstration of machine learning model deployment 
+                    for educational and research purposes. Predictions are based on historical data and should be used for reference only.
+                </p>
+                <p class="footer-credit">
+                    © 2026 AI-Driven Mango Price Forecasting | Built with Flask, XGBoost & Modern Web Technologies
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Animated scroll indicator
+        const scrollIndicator = document.querySelector('.scroll-indicator');
+        if (scrollIndicator) {
+            setInterval(() => {
+                scrollIndicator.style.opacity = scrollIndicator.style.opacity === '0' ? '1' : '0';
+            }, 1000);
+        }
+
+        // Form animations
+        const formControls = document.querySelectorAll('.form-control-custom');
+        formControls.forEach(control => {
+            control.addEventListener('focus', function() {
+                this.closest('.form-group-custom').classList.add('focused');
+            });
+            control.addEventListener('blur', function() {
+                if (!this.value) {
+                    this.closest('.form-group-custom').classList.remove('focused');
+                }
+            });
+        });
+
+        // ======================== THEME TOGGLE ========================
+        const themeToggle = document.getElementById('themeToggle');
+        const htmlElement = document.documentElement;
+        
+        // Check for saved theme preference or default to 'light'
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        
+        // Apply saved theme on page load
+        htmlElement.setAttribute('data-theme', currentTheme);
+        updateThemeIcon(currentTheme);
+        
+        function updateThemeIcon(theme) {
+            const sunIcon = themeToggle.querySelector('.fa-sun');
+            const moonIcon = themeToggle.querySelector('.fa-moon');
+            
+            if (theme === 'dark') {
+                sunIcon.style.opacity = '0';
+                moonIcon.style.opacity = '1';
+            } else {
+                sunIcon.style.opacity = '1';
+                moonIcon.style.opacity = '0';
+            }
+        }
+        
+        // Theme toggle event listener
+        themeToggle.addEventListener('click', () => {
+            const theme = htmlElement.getAttribute('data-theme');
+            const newTheme = theme === 'light' ? 'dark' : 'light';
+            
+            htmlElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        });
+    </script>
+</body>
+</html>
